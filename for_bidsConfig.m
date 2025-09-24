@@ -15,7 +15,7 @@ grandparentDir = fileparts(parentDirectory);
 dataDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, 'rawDataForBIDS');
 
 % This is the new BIDS folder
-bidsDir = strcat(parentDirectory, filesep, 'data', filesep, 'RU0925', filesep, '0925_bids_data');
+bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, '0925_bids_data');
 
 % Check if we need a new directory
 if exist(bidsDir, 'dir') == false

@@ -22,7 +22,10 @@ for j = 1:length(allFilenames)
 
     % Go into subject folder and extract data files
     whichFiles = dir(fullfile(dataDir, allFilenames(j).name));
-    subjFilenames = whichFiles(~ismember({whichFiles.name},{'.','..', '.DS_Store'}));
+    % subjFilenames = whichFiles(~ismember({whichFiles.name},{'.','..', '.DS_Store'}));
+    subjFilenames = whichFiles( ...
+    ~ismember({whichFiles.name}, {'.','..','.DS_Store'}) & ...
+    contains({whichFiles.name}, 'exp') );
 
     % Cycle over subject filenames
     for i = 1:length(subjFilenames)
@@ -44,7 +47,7 @@ for j = 1:length(allFilenames)
         % Add subject number
         %% rasmus changed 10.04.25 to have separate ID and subj_num
         blockDataStruct.ID = blockData.ID;
-        blockDataStruct.subj_num = repmat(j, length(blockData.actRew), 1);
+        blockDataStruct.subj_num = repmat(j, length(blockData.rew), 1);
         
         %ID = subData.ID;
         %subj_num = subData.subj_num;
