@@ -6,16 +6,18 @@
 % 4. Compare actual and predicted update distributions
 
 % Number of random starting points for regression estimation
-n_sp = 15;
+n_sp = 2;
 rand_sp = true;
 
 % Identify parent directory of this config script
 parentDirectory = fileparts(fileparts(mfilename('fullpath')));
 cd(parentDirectory)
 addpath(genpath(parentDirectory));
+grandparentDir = fileparts(parentDirectory);
 
 % This is the BIDS folder
-bidsDir = strcat(parentDirectory, filesep, 'for_data', filesep, 'for_bids_data');
+%bidsDir = strcat(parentDirectory, filesep, 'for_data', filesep, 'for_bids_data');
+bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, '0925_bids_data');
 
 % ----------------
 % 1. Preprocessing
@@ -50,6 +52,9 @@ plot_data = false; % no plotting for now
 % Add RU and CPP to data frame
 allSubBehavData.tau_t = df_data.tau_t;
 allSubBehavData.omega_t = df_data.omega_t;
+
+% calculate LR and add to data frame
+allSubBehavData.alpha_t = ((allSubBehavData.omega_t + allSubBehavData.tau_t) - (allSubBehavData.tau_t .* allSubBehavData.omega_t));
 
 % -----------------
 % 3. Run regression
@@ -154,7 +159,8 @@ end
 df_params.subj_num = (1:n_subj)';
 
 % Sample updates from regression model
-n_trials = 400;
+%n_trials = 400;
+n_trials = 282;
 samples = regression.sample_data(df_params, n_trials, allSubBehavData);
 
 % Tranlate table to structure
@@ -166,6 +172,10 @@ samplesStruct = table2struct(samples, 'ToScalar', true);
 % Example subject
 ID = 1;
 for_plotRegUpdate(allSubBehavData, samples, ID)
+plot_singleSubj(allSubBehavData, ID)
 
 % All subjects
 for_plotRegUpdate(allSubBehavData, samples)
+
+% Plot over Tau (function by Harry)
+plot_overTau_harry(allSubBehavData)

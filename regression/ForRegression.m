@@ -533,7 +533,7 @@ classdef ForRegression
                 coeffs = table2array(df_params(i,:));
 
                 % Regression variables
-                if sim_data
+if sim_data
 
                     % Randomly generate data
                     df_data.delta_t = unifrnd(-pi, pi, n_trials, 1);
@@ -544,23 +544,52 @@ classdef ForRegression
                     df_data.tau_t = rand(n_trials, 1);
                     df_data.omega_t = rand(n_trials, 1);
                 else
-
+                    
+                    %%OG code by rasmus:
+                    % % Optionally based on subject data:
+                    % 
+                    % % Logical index for ID
+                    % indices = (allSubBehavData.subj_num == i);
+                    % 
+                    % % Extract subset for fields dynamically
+                    % subBehavData = structfun(@(x) x(indices), allSubBehavData, 'UniformOutput', false);
+                    % 
+                    % % Extract regression data
+                    % df_data.delta_t = subBehavData.delta_t;
+                    % df_data.e_t = subBehavData.e_t;
+                    % df_data.visible_dummy = subBehavData.visible_dummy;
+                    % df_data.hit_dummy = subBehavData.hit_dummy;
+                    % df_data.sigma_dummy = subBehavData.sigma_dummy;
+                    % df_data.tau_t = subBehavData.tau_t;
+                    % df_data.omega_t = subBehavData.omega_t;
+                    
+                    %%edited to account for missing trials, setting as NaN.
+                    %%Otherwise throws matrix size error
                     % Optionally based on subject data:
+
+                    % Preallocate NaN to track missing data
+                    df_data = table( ...
+                        nan(n_trials, 1), nan(n_trials, 1), nan(n_trials, 1), ...
+                        nan(n_trials, 1), nan(n_trials, 1), nan(n_trials, 1), nan(n_trials, 1), ...
+                        'VariableNames', {'delta_t', 'e_t', 'visible_dummy', 'hit_dummy', ...
+                          'sigma_dummy', 'tau_t', 'omega_t'} ...
+                    );
 
                     % Logical index for ID
                     indices = (allSubBehavData.subj_num == i);
+                    n_sub_trials = sum(indices);
 
                     % Extract subset for fields dynamically
                     subBehavData = structfun(@(x) x(indices), allSubBehavData, 'UniformOutput', false);
-
-                    % Extract regression data
-                    df_data.delta_t = subBehavData.delta_t;
-                    df_data.e_t = subBehavData.e_t;
-                    df_data.visible_dummy = subBehavData.visible_dummy;
-                    df_data.hit_dummy = subBehavData.hit_dummy;
-                    df_data.sigma_dummy = subBehavData.sigma_dummy;
-                    df_data.tau_t = subBehavData.tau_t;
-                    df_data.omega_t = subBehavData.omega_t;
+                    
+                    %Fill in actual values. Leave missing data as NaN
+                    df_data.delta_t(1:n_sub_trials) = subBehavData.delta_t(:);
+                    df_data.e_t(1:n_sub_trials) = subBehavData.e_t(:);
+                    df_data.visible_dummy(1:n_sub_trials) = subBehavData.visible_dummy(:);
+                    df_data.hit_dummy(1:n_sub_trials) = subBehavData.hit_dummy(:);
+                    df_data.sigma_dummy(1:n_sub_trials) = subBehavData.sigma_dummy(:);
+                    df_data.tau_t(1:n_sub_trials) = subBehavData.tau_t(:);
+                    df_data.omega_t(1:n_sub_trials) = subBehavData.omega_t(:);
                 end
 
                 % Create design matrix

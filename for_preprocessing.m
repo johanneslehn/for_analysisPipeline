@@ -12,7 +12,7 @@ function allSubBehavData = for_preprocessing(bidsDir)
 whichFolders = dir(fullfile(bidsDir));
 allFilenames = whichFolders(contains({whichFolders.name}, 'sub_'));
 
-% Cycle ove filenames
+% Cycle over filenames
 for j = 1:length(allFilenames)
 
     % Construct the full path to the current folder
