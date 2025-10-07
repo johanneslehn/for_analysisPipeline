@@ -36,4 +36,7 @@ plot(xi, f, 'r', 'LineWidth', 2, "color", "b"); % Overlay KDE curve
 % Add legend
 legend(["Participants", "Model predictions"])
 
+% Add title
+if exist('subj_num', 'var')
+    title(subj_num)
 end

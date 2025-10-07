@@ -533,7 +533,7 @@ classdef ForRegression
                 coeffs = table2array(df_params(i,:));
 
                 % Regression variables
-if sim_data
+                if sim_data
 
                     % Randomly generate data
                     df_data.delta_t = unifrnd(-pi, pi, n_trials, 1);

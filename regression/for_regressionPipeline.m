@@ -6,7 +6,7 @@
 % 4. Compare actual and predicted update distributions
 
 % Number of random starting points for regression estimation
-n_sp = 2;
+n_sp = 50;
 rand_sp = true;
 
 % Identify parent directory of this config script
@@ -16,9 +16,11 @@ addpath(genpath(parentDirectory));
 grandparentDir = fileparts(parentDirectory);
 
 % This is the BIDS folder
-%bidsDir = strcat(parentDirectory, filesep, 'for_data', filesep, 'for_bids_data');
 bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, '0925_bids_data');
+%bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, 'opt_group');
+%bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'berlin0925', filesep, 'berlin_bids_data');
 
+%%
 % ----------------
 % 1. Preprocessing
 % ----------------
@@ -29,6 +31,7 @@ allSubBehavData = for_preprocessing(bidsDir);
 % Number of subjects
 n_subj = length(unique(allSubBehavData.subj_num));
 
+%%
 % -------------------------------------------
 % 2. Run reduced Bayesian model over the data
 % -------------------------------------------
@@ -56,6 +59,8 @@ allSubBehavData.omega_t = df_data.omega_t;
 % calculate LR and add to data frame
 allSubBehavData.alpha_t = ((allSubBehavData.omega_t + allSubBehavData.tau_t) - (allSubBehavData.tau_t .* allSubBehavData.omega_t));
 
+save("allSubBehavData.mat", "allSubBehavData");
+%%
 % -----------------
 % 3. Run regression
 % -----------------
@@ -102,6 +107,7 @@ behavLabels = behavLabels(which_vars_vec);
 gridSize = [3,4];
 for_parameterSummary(results.parameters, behavLabels, gridSize)
 
+%%
 % ----------------------------------------------------
 % 4. Compare actual and predicted update distributions
 % ----------------------------------------------------
@@ -166,12 +172,13 @@ samples = regression.sample_data(df_params, n_trials, allSubBehavData);
 % Tranlate table to structure
 samplesStruct = table2struct(samples, 'ToScalar', true);
 
+%% Plotting
 % Compare actual and predicted updates
 % ------------------------------------
 
 % Example subject
 ID = 1;
-for_plotRegUpdate(allSubBehavData, samples, ID)
+% for_plotRegUpdate(allSubBehavData, samples, ID)
 plot_singleSubj(allSubBehavData, ID)
 
 % All subjects
@@ -179,3 +186,43 @@ for_plotRegUpdate(allSubBehavData, samples)
 
 % Plot over Tau (function by Harry)
 plot_overTau_harry(allSubBehavData)
+
+
+%% Compare overshooters vs. opt behavior ones
+% Simple plots of key coefficients
+% behavLabels = {'Int', 'PE', 'PE*RU', 'PE*CPP', 'PE*Hit', 'PE*Noise',...
+%     'PE*Visible', 'Motor noise', 'LR noise'};
+% gridSize = [3,4];
+% 
+% par_os = parameters(parameters.beta_1 > 1, :);
+% par_os(:, {'overshoot_lr', 'overshoot_prob'}) = [];
+% for_parameterSummary(par_os, behavLabels, gridSize)
+% 
+% par_opt = parameters(parameters.beta_1 < 1, :);
+% par_opt(:, {'overshoot_lr', 'overshoot_prob'}) = [];
+% for_parameterSummary(par_opt, behavLabels, gridSize)
+
+
+%% Compare actual and predicted updates for each subj
+% saveplots = false;
+% 
+% for n = 1:n_subj
+% 
+%     ID = n;
+%     for_plotRegUpdate(allSubBehavData, samples, ID)
+% 
+% end
+% 
+% if saveplots == true
+%     % save plots
+%     outdir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, 'plots');
+%     % Get handles of all open figures
+%     figs = findall(0, 'Type', 'figure');
+% 
+%     % Loop through and save each one
+%     for k = 1:length(figs)
+%         fig = figs(k);
+%         filename = fullfile(outdir, sprintf('Figure_%d.png', fig.Number));
+%         saveas(fig, filename);
+%     end
+% end
