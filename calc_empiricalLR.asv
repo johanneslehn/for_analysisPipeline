@@ -1,0 +1,13 @@
+function [emp_LR] = calc_empiricalLR (allSubBehavData, subj_num)
+% this function calculates the empirial LR and adjusts it to reduce bias
+% from small prediction errors
+
+if ~exist('subj_num', 'var') || isempty(subj_num)
+    realUp = allSubBehavData.a_t;
+    predUp = samples.a_t;
+else
+    realUp = allSubBehavData.a_t(allSubBehavData.subj_num == subj_num);
+    predUp = samples.a_t(allSubBehavData.subj_num == subj_num);
+end
+
+allSubBehavData.alpha_t = ((allSubBehavData.omega_t + allSubBehavData.tau_t) - (allSubBehavData.tau_t .* allSubBehavData.omega_t));

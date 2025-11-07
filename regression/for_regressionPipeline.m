@@ -16,9 +16,10 @@ addpath(genpath(parentDirectory));
 grandparentDir = fileparts(parentDirectory);
 
 % This is the BIDS folder
-bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, '0925_bids_data');
+bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU1025', filesep, '0925_bids_data');
 %bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'RU0925', filesep, 'opt_group');
 %bidsDir = strcat(grandparentDir, filesep, 'data', filesep, 'berlin0925', filesep, 'berlin_bids_data');
+
 
 %%
 % ----------------
@@ -57,7 +58,8 @@ allSubBehavData.tau_t = df_data.tau_t;
 allSubBehavData.omega_t = df_data.omega_t;
 
 % calculate LR and add to data frame
-allSubBehavData.alpha_t = ((allSubBehavData.omega_t + allSubBehavData.tau_t) - (allSubBehavData.tau_t .* allSubBehavData.omega_t));
+% allSubBehavData.alpha_t = ((allSubBehavData.omega_t + allSubBehavData.tau_t) - (allSubBehavData.tau_t .* allSubBehavData.omega_t));
+allSubBehavData.alpha_emp = calc_empiricalLR(allSubBehavData);
 
 save("allSubBehavData.mat", "allSubBehavData");
 %%
@@ -177,7 +179,7 @@ samplesStruct = table2struct(samples, 'ToScalar', true);
 % ------------------------------------
 
 % Example subject
-ID = 1;
+ID = 2;
 % for_plotRegUpdate(allSubBehavData, samples, ID)
 plot_singleSubj(allSubBehavData, ID)
 
