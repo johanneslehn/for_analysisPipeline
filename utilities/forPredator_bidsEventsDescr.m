@@ -6,6 +6,7 @@ function metadataBehav = forPredator_bidsEventsDescr()
 %
 %   Output
 %       metadataBehav: Meta data for behavioral variables
+%   edited by felkla July 2025, further edited by JML - December 2025
 
 % Create structure
 metadataBehav = struct();
@@ -17,12 +18,12 @@ metadataBehav.ID.Units = 'integers';
 
 % trialnr
 metadataBehav.trial.LongName = 'trial number';
-metadataBehav.trial.Description = 'Numbers start from 1 to max. 60 per block';
+metadataBehav.trial.Description = 'Numbers start from 1 to max. 54 per block';
 metadataBehav.trial.Units = 'integers';
 
 % block
 metadataBehav.block.LongName = 'block number';
-metadataBehav.block.Description = 'Numbers start from 1 to max 4';
+metadataBehav.block.Description = 'Numbers start from 1 to max 6';
 metadataBehav.block.Units = 'integers';
 
 % new_block
@@ -125,44 +126,14 @@ metadataBehav.gameScore.LongName = 'game score';
 metadataBehav.gameScore.Description = 'Indicates total game score (points accumulated) so far within the block';
 metadataBehav.gameScore.Units = 'integers';
 
-% timeTrialStart
-metadataBehav.timeTrialStart.LongName = 'timestamp trial start';
-metadataBehav.timeTrialStart.Description = 'Indicates the time stamp for start of the trial';
-metadataBehav.timeTrialStart.Units = 'float';
+% hazard_rate
+metadataBehav.HazardRate.LongName = 'hazard rate';
+metadataBehav.HazardRate.Description = 'Indicates hazard rate of change points in current trial';
+metadataBehav.HazardRate.Units = 'float';
 
-% timePredWarning
-metadataBehav.timePredWarning.LongName = 'timestamp predator warning';
-metadataBehav.timePredWarning.Description = 'Indicates the time stamp for predator warning';
-metadataBehav.timePredWarning.Units = 'float';
-
-% timeJitter
-metadataBehav.timeJitter.LongName = 'timestamp jitter';
-metadataBehav.timeJitter.Description = 'Indicates the time stamp for the jitter window';
-metadataBehav.timeJitter.Units = 'float';
-
-% timeOutcome
-metadataBehav.timeOutcome.LongName = 'timestamp outcome';
-metadataBehav.timeOutcome.Description = 'Indicates the time stamp for the outcome window';
-metadataBehav.timeOutcome.Units = 'float';
-
-% timeMiss
-metadataBehav.timeMiss.LongName = 'timestamp miss';
-metadataBehav.timeMiss.Description = 'Indicates the time stamp for misses (predator-player collision)';
-metadataBehav.timeMiss.Units = 'float';
-
-% timeHit
-metadataBehav.timeHit.LongName = 'timestamp hit';
-metadataBehav.timeHit.Description = 'Indicates the time stamp for hits (predator-torch collision)';
-metadataBehav.timeHit.Units = 'float';
-
-% durJitter
-metadataBehav.durJitter.LongName = 'duration jitter';
-metadataBehav.durJitter.Description = 'Indicates the duration of the jitter window (in ms)';
-metadataBehav.durJitter.Units = 'integers';
-
-% durITI
-metadataBehav.durITI.LongName = 'duration ITI';
-metadataBehav.durITI.Description = 'Indicates the duration of the intertrial interval (in ms)';
-metadataBehav.durITI.Units = 'integers';
+% EndQuizAnswers
+metadataBehav.EndQuizAnswers.LongName = 'End Quiz Answers';
+metadataBehav.EndQuizAnswers.Description = 'Answers to post task questions between 0 - 100. predator_rating = "Wie sehr wolltest Du das Raubtier vermeiden?", anxiety_rating = "Wie ängstlich hat dich das Spiel gemacht?", arousal_rating = "Wie aufgeregt warst du während der Aufgabe?"';
+metadataBehav.EndQuizAnswers.Units = 'string';
 
 end

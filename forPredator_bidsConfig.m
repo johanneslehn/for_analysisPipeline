@@ -13,11 +13,12 @@ addpath(genpath(fullfile('..','..','..','Scripts','Analysis','Modeling','for_ana
 % subfolders that are named according to the subject IDs. The subfolders 
 % should contain the data .csv files (for Predator task). 
 % For example: dataDir/sub-001/behav/game-data_1.csv
-grandparentDir = fileparts(parentDirectory);
-dataDir = strcat(grandparentDir, filesep, 'Data');
+%grandparentDir = fileparts(parentDirectory);
+grandparentDir = "C:\Users\te65luf\Documents\Nextcloud\1_laufend_FOR_Statistical Learning (HH)\Auswertung\Predator_beh";
+dataDir = strcat(grandparentDir, filesep, 'data');
 
 % This is the (new) BIDS folder
-bidsDir = strcat(grandparentDir, filesep, 'Data');
+bidsDir = strcat(grandparentDir, filesep, 'bids_data');
 
 % Check if we need a new directory
 if exist(bidsDir, 'dir') == false

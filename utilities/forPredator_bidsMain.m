@@ -10,6 +10,7 @@ function forPredator_bidsMain(dataDir, bidsDir, force)
 %       None
 %
 % edited by felkla - July 2025
+% further edited by JML - December 2025
 
 % Overwrite existing files?
 if ~exist('force','var')
@@ -22,17 +23,21 @@ addpath(genpath('JSONLAB'));
 
 % Extract folders and data filnenames
 whichFolders = dir(fullfile(dataDir));
-allFilenames = whichFolders(contains({whichFolders.name}, {'sub'}));
+
+% allFilenames = whichFolders(contains({whichFolders.name}, {'sub'}));
+% changed to my folder structure
+allFilenames = whichFolders(~ismember({whichFolders.name}, {'.','..', '.DS_Store'}));
 
 % Cycle over filenames
 for j = 1:length(allFilenames)
 
     % Go into subject/behav folder and extract data files
-    whichFiles = dir(fullfile(dataDir, allFilenames(j).name,'behav'));
+    % whichFiles = dir(fullfile(dataDir, allFilenames(j).name,'behav'));
+    whichFiles = dir(fullfile(dataDir, allFilenames(j).name));
     subjFilenames = whichFiles(contains({whichFiles.name},{'.csv'}));
 
     subjName = allFilenames(j).name;
-    subjNum = str2double(subjName(5:end));
+    subjNum = str2double(subjName(4:end));
 
     % Cycle over subject filenames
     for i = 1:length(subjFilenames)
@@ -69,7 +74,7 @@ for j = 1:length(allFilenames)
     end
 
     % Full data directory
-    data_dir = fullfile(bidsDir, [sub_string num2str(subjNum)], 'behav');
+    data_dir = fullfile(bidsDir, [sub_string num2str(subjNum)]);
 
     % Check if we need a new directory
     if exist(data_dir, 'dir') == false
@@ -99,6 +104,20 @@ for j = 1:length(allFilenames)
 
     end
 
+    % check if noiselevel variable is in the data, if not add it in
+    if exist('predatorData.StochasticityLevel','var') == 0
+        for t = 1:size(predatorData,1)
+           
+            if predatorData.PredatorStd(t) == 20
+                predatorData.StochasticityLevel(t) = 0;
+            elseif predatorData.PredatorStd(t) == 30
+                predatorData.StochasticityLevel(t) = 1;
+            else
+                error(strcat("error in stochasticity levels of subj",subjNum));
+            end
+
+        end
+    end
 
     % Create events file from raw predator data
     events_t = table(predatorData.subjectID, predatorData.trialNumber, ...
@@ -106,17 +125,15 @@ for j = 1:length(allFilenames)
         predatorData.playerAngle, predatorData.PredictionError, predatorData.update, ...
         predatorData.estimationError, predatorData.PredatorMean, predatorData.ChangePoint, ...
         predatorData.trialsAfterCP, predatorData.HitMiss, predatorData.concentration, ...
-        predatorData.PredatorStd, predatorData.NoiseLevel, predatorData.catchTrials, ...
+        predatorData.PredatorStd, predatorData.StochasticityLevel, predatorData.catchTrials, ...
         predatorData.torchON, predatorData.RTInitiation, predatorData.RTConfirmation, ...
         predatorData.PredatorAttackTime, predatorData.PredatorType, predatorData.Totalscore, ...
-        predatorData.TimestampTrialStart, predatorData.TimestampPredatorWarning, predatorData.TimestampWaitSceneCall, ...
-        predatorData.TimestampOutcome, predatorData.TimestampPredatorPlayerCollision, str2double(predatorData.TimestampTorchPlayerCollision), ...
-        predatorData.WaitJitter, predatorData.ITIJitter, ...
+        predatorData.HazardRate, predatorData.EndQuizAnswers, ...
         'VariableNames', ...
         {'ID','trialnr','block','new_block','x_t','b_t','delta_t','a_t','e_t','mu_t','c_t','tac','r_t','kappa_t','sigma_t', ...
-        'noiseLevel','v_t','torchON','RT','confirmRT','predAttackTime','predatorType','gameScore',...
-        'timeTrialStart','timePredWarning','timeJitter','timeOutcome','timeMiss','timeHit',...
-        'durJitter','durITI'});
+        'stochasticityLevel','v_t','torchON','RT','confirmRT','predAttackTime','predatorType','gameScore','hazard_rate', ...
+        'EndQuizAnswers', ...
+        });
     
     % Events.csv and .tsv filenames
     events_csv = fullfile(data_dir, [[sub_string, num2str(subjNum)] '_task-predator_behav.csv']);
@@ -178,7 +195,9 @@ for j = 1:length(allFilenames)
     metadata_beh = forPredator_bidsEventsDescr();
 
     % Save .json metadata file
-    savejson('', metadata_beh, fullfile(data_dir, [[sub_string, num2str(subjNum)] '_task-predator_behav.json']));
+    savejson('', metadata_beh, 'FileName', ...
+    fullfile(data_dir, [sub_string, num2str(subjNum), '_task-predator_behav.json']));
+
 
 end
 
